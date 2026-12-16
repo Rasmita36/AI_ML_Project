@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<!-- Tells the browser this is HTML5 (standards mode). -->
+<html lang="en">
+  <!-- lang="en" helps screen readers and search engines know the page is English. -->
+  <head>
+    <meta charset="UTF-8" />
+    <!-- UTF-8 allows all characters (accents, symbols) to display correctly. -->
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Makes the page scale nicely on phones (mobile-friendly layout). -->
+
+    <title>Fridge Hero</title>
+    <!-- Text shown on the browser tab. -->
+
+    <style>
+      /* ---------- CSS variables (reusable colors/sizes) ---------- */
+      /* :root = global scope; any rule can use var(--name). */
+      :root {
+        --page-bg: #c7e8f5; /* light blue for gradient start */
+        --page-bg-deep: #a8d8ea; /* slightly deeper blue for gradient end */
+        --surface: #17ebb6; /* white card behind the form */
+        --surface-border: rgba(15, 76, 117, 0.12); /* soft blue-gray border */
+        --text: #0f172a; /* main text color (dark slate) */
+        --muted: #468ff6; /* secondary text (labels, hints) */
+        --accent: #0d9488; /* teal — primary button color */
+        --accent-hover: #7d0be8; /* darker teal for gradient bottom */
+        --accent-shadow: rgba(168, 72, 236, 0.35); /* glow under the button */
+        --recipe-surface: #b79ae4; /* very light gray-blue for recipe card */
+        --recipe-text: #1e293b; /* text inside recipe card */
+      }
+
+      /* Universal box model: padding and border count *inside* width/height (easier layouts). */
+      * {
+        box-sizing: border-box;
+      }
+
+      /* Full-page background and centering of the main column. */
+      body {
+        margin: 0; /* remove default browser margin around the page */
+        min-height: 100vh; /* at least full viewport height (100% of visible window) */
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif; /* font stack */
+        color: var(--text); /* default text color from :root */
+        /* diagonal gradient: light blue tones */
+        background: linear-gradient(165deg, var(--page-bg) 0%, #e0f4fc 45%, var(--page-bg-deep) 100%);
+        display: flex; /* flexbox for aligning children */
+        flex-direction: column; /* stack children vertically */
+        align-items: center; /* center horizontally in the viewport */
+        justify-content: center; /* center vertically in the viewport */
+        padding: 2rem 1.25rem 2.5rem; /* breathing room so content never touches screen edges */
+      }
+
+      /* Constrains width so the form does not stretch too wide on large monitors. */
+      .wrap {
+        width: 100%; /* use full width up to max-width */
+        max-width: 480px; /* cap width for readable line length */
+        margin: 0 auto; /* horizontal center if parent were wider (here flex centers anyway) */
+      }
+
+      /* Title + tagline block */
+      header {
+        text-align: center; /* center the heading and paragraph */
+        margin-bottom: 1.75rem; /* space before the white panel */
+      }
+
+      header h1 {
+        /* Arial Black (Windows); Arial + sans-serif as fallbacks where it is not installed */
+        font-family: "Arial Black", Arial, system-ui, sans-serif;
+        text-transform: uppercase; /* FRIDGE HERO from “Fridge Hero” in HTML */
+        letter-spacing: 0.01em; /* wide tracking = editorial / logo style */
+        font-size: clamp(1.35rem, 4.2vw, 1.85rem); /* scales on small screens */
+        font-weight: bold; /* explicit bold; Arial Black is already very heavy */
+        margin: 0 0 0.55rem;
+        line-height: 1.15;
+        white-space: nowrap; /* one line on typical phones; see media query below */
+        /* Gradient “ink” for a styled wordmark */
+        background: linear-gradient(120deg, #0c4a6e 0%, #0d9488 45%, #155e75 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: #1404f583; /* solid fallback if clip is not supported */
+        -webkit-text-fill-color: transparent; /* show gradient where clip works */
+        text-shadow: 0 0 42px rgba(94, 6, 246, 0.2); /* soft glow (visible on gradient-capable browsers) */
+      }
+
+      /* Browsers without background-clip on text: show solid color + subtle shadow */
+      @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+        header h1 {
+          -webkit-text-fill-color: unset;
+          background: none;
+          text-shadow: 0 2px 14px rgba(12, 74, 110, 0.2);
+        }
+      }
+
+      /* Very narrow screens: tighter tracking so “FRIDGE HERO” still fits one line */
+      @media (max-width: 400px) {
+        header h1 {
+          letter-spacing: 0.12em;
+          font-size: 1.2rem;
+        }
+      }
+
+      header p {
+        margin: 0; /* remove default paragraph margin */
+        color: var(--muted); /* softer color for subtitle */
+        font-size: 1rem;
+        line-height: 1.45; /* readable line spacing */
+      }
+
+      /* White “card” that holds inputs and button */
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--surface-border);
+        border-radius: 20px; /* rounded corners */
+        padding: 1.75rem 1.5rem; /* space inside the card */
+        /* layered shadows = subtle depth */
+        box-shadow:
+          0 4px 6px -1px rgba(15, 76, 117, 0.06),
+          0 12px 28px -8px rgba(15, 76, 117, 0.12);
+      }
+
+      /* Text above each input; `for` on label links to input `id` for accessibility */
+      label {
+        display: block; /* label on its own line above the input */
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase; /* INGREDIENT 1 style */
+        letter-spacing: 0.08em; /* space between letters */
+        color: var(--muted);
+        margin-bottom: 0.4rem; /* gap before the input */
+      }
+
+      /* All three ingredient fields share this look */
+      input[type="text"] {
+        width: 100%; /* full width of the panel */
+        padding: 0.75rem 1rem; /* clickable/tappable height */
+        margin-bottom: 1rem; /* space before next label */
+        border: 1px solid #cbd5e1; /* light gray outline */
+        border-radius: 12px;
+        background: #f1f5f9; /* light gray fill */
+        color: var(--text); /* typed text color */
+        font-size: 1rem;
+        /* animate when hover/focus changes border/background/shadow */
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      }
+
+      input[type="text"]:hover {
+        border-color: #94a3b8; /* slightly stronger border on hover */
+        background: #fff; /* brighten field on hover */
+      }
+
+      input[type="text"]:focus {
+        outline: none; /* remove default browser outline (we use box-shadow instead) */
+        border-color: var(--accent); /* teal border when focused */
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2); /* teal “ring” around field */
+      }
+
+      input[type="text"]::placeholder {
+        color: #94a3b8; /* hint text color inside empty fields */
+      }
+
+      /* Wrapper only adds top spacing before the button */
+      .btn-row {
+        margin-top: 0.75rem;
+      }
+
+      /* Main action button */
+      button {
+        width: 100%; /* full width like inputs */
+        padding: 0.95rem 1.25rem; /* tall, easy to click */
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        border: none; /* no default button border */
+        border-radius: 14px;
+        cursor: pointer; /* hand cursor = looks clickable */
+        color: #fff; /* white text on teal */
+        background: linear-gradient(180deg, var(--accent) 0%, var(--accent-hover) 100%);
+        box-shadow:
+          0 2px 4px rgba(15, 23, 42, 0.08),
+          0 4px 14px var(--accent-shadow);
+        /* smooth changes when hover/active/disabled styles apply */
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease,
+          filter 0.15s ease;
+      }
+
+      /* When mouse is over button AND it is not disabled */
+      button:hover:not(:disabled) {
+        transform: translateY(-2px); /* slight lift */
+        box-shadow:
+          0 4px 8px rgba(15, 23, 42, 0.1),
+          0 8px 22px var(--accent-shadow);
+        filter: brightness(1.03); /* slightly brighter */
+      }
+
+      /* Mouse button pressed down */
+      button:active:not(:disabled) {
+        transform: translateY(0); /* cancel lift = “press” feel */
+      }
+
+      /* While API is loading we disable the button */
+      button:disabled {
+        opacity: 0.72; /* looks “inactive” */
+        cursor: not-allowed; /* “no” cursor instead of pointer */
+        transform: none; /* no hover lift while disabled */
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      }
+
+      /* Space between form panel and recipe card */
+      .result-area {
+        margin-top: 1.75rem;
+      }
+
+      /* Recipe output: hidden until we add class "visible" in JavaScript */
+      .recipe-card {
+        display: none; /* not shown until we have a recipe */
+        background: var(--recipe-surface);
+        color: var(--recipe-text);
+        border-radius: 20px;
+        padding: 1.75rem 2rem; /* comfortable inner spacing */
+        border: 1px solid rgba(190, 127, 242, 0.45);
+        box-shadow:
+          0 1px 3px rgba(192, 107, 241, 0.728),
+          0 10px 40px -10px rgba(125, 45, 174, 0.429); /* soft floating shadow */
+      }
+
+      /* JS adds this class after a successful API response */
+      .recipe-card.visible {
+        display: block; /* show the card */
+      }
+
+      /* Dish name at top of recipe card */
+      .recipe-card h2 {
+        font-family: Georgia, "Times New Roman", serif; /* slightly “recipe book” feel */
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 0 0 1rem;
+        color: #0b0fdf;
+        border-bottom: 1px solid rgba(12, 74, 110, 0.15); /* line under title */
+        padding-bottom: 0.75rem;
+      }
+
+      /* Main recipe text from Gemini (may include multiple lines) */
+      .recipe-card .body {
+        font-size: 1rem;
+        line-height: 1.7; /* easy to read */
+        white-space: pre-wrap; /* keep line breaks from the model; still wrap long lines */
+        word-break: break-word; /* long words won’t overflow the card */
+      }
+
+      /* Small message under the button (errors, hints, “loading…”) */
+      .status {
+        margin-top: 1rem;
+        font-size: 0.9rem;
+        min-height: 1.25em; /* prevents layout jump when message is empty */
+      }
+
+      /* When setStatus(..., "error") is used */
+      .status.error {
+        color: #b91c1c; /* red for problems */
+      }
+
+      /* Default / neutral status color */
+      .status.hint {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Main column: everything lives inside .wrap for max-width + centering -->
+    <div class="wrap">
+      <!-- App name and short description -->
+      <header>
+        <h1>Fridge Hero</h1>
+        <p>Three ingredients. One spark of kitchen magic.</p>
+      </header>
+
+      <!-- Form “card”: inputs + button + status line -->
+      <div class="panel">
+        <!-- `for` must match input `id` so clicking label focuses the input -->
+        <label for="ing1">Ingredient 1</label>
+        <input type="text" id="ing1" placeholder="e.g. eggs" autocomplete="off" />
+        <!-- autocomplete="off" stops browser from suggesting unrelated past form data -->
+
+        <label for="ing2">Ingredient 2</label>
+        <input type="text" id="ing2" placeholder="e.g. spinach" autocomplete="off" />
+
+        <label for="ing3">Ingredient 3</label>
+        <input type="text" id="ing3" placeholder="e.g. feta" autocomplete="off" />
+
+        <div class="btn-row">
+          <!-- type="button" prevents accidental form submit if this were inside <form> -->
+          <button type="button" id="cookBtn">Cook Magic</button>
+        </div>
+
+        <!-- aria-live="polite" tells screen readers to announce when this text updates -->
+        <p class="status hint" id="status" aria-live="polite"></p>
+      </div>
+
+      <!-- Recipe appears below the panel -->
+      <div class="result-area">
+        <!-- <article> is semantic HTML for a self-contained piece of content (the recipe) -->
+        <article class="recipe-card" id="recipeCard" aria-live="polite">
+          <h2 id="recipeTitle">Your recipe</h2>
+          <!-- recipeBody gets the multi-line steps from JavaScript -->
+          <div class="body" id="recipeBody"></div>
+        </article>
+      </div>
+    </div>
+
+    <script>
+      // ---------- API key ----------
+      // This string is appended to the Gemini URL as ?key=...
+      // Never share this file publicly with a real key; rotate keys if leaked.
+      const GEMINI_API_KEY = "AIzaSyB4-Q6XovXS0TMdmWwOHr0M11dByj-p7Io";
+
+      // ---------- DOM references (cached so we don’t query the document repeatedly) ----------
+      // document.getElementById returns the single element with that id, or null if missing.
+      const cookBtn = document.getElementById("cookBtn");
+      // Remember the original button label so we can restore it after "Loading".
+      const cookBtnDefaultLabel = cookBtn.textContent.trim();
+      const statusEl = document.getElementById("status");
+      const recipeCard = document.getElementById("recipeCard");
+      const recipeTitle = document.getElementById("recipeTitle");
+      const recipeBody = document.getElementById("recipeBody");
+
+      /**
+       * Sends `promptText` to Google’s Gemini API and returns the model’s reply as a string.
+       * Throws an Error if HTTP fails or the response has no text.
+       */
+      async function askGemini(promptText) {
+        // Base URL for gemini-2.0-flash “generateContent” REST method.
+        // encodeURIComponent makes the key safe if it ever contained special characters.
+        const url =
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" +
+          encodeURIComponent(GEMINI_API_KEY);
+
+        // fetch returns a Promise; await pauses until the network request finishes.
+        const response = await fetch(url, {
+          method: "POST", // we are sending JSON in the body (not a GET).
+          headers: {
+            "Content-Type": "application/json", // server expects JSON body.
+          },
+          // API expects shape: { contents: [ { parts: [ { text: "..." } ] } ] }
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [{ text: promptText }],
+              },
+            ],
+          }),
+        });
+
+        // Parse response body as JSON → plain JavaScript object `data`.
+        const data = await response.json();
+
+        // response.ok is false for status codes 4xx and 5xx.
+        if (!response.ok) {
+          // Optional chaining ?. safely reads nested properties if they exist.
+          const msg =
+            data?.error?.message ||
+            `Request failed (${response.status} ${response.statusText})`;
+          throw new Error(msg); // jump to catch in the click handler
+        }
+
+        // Gemini puts the answer in candidates[0].content.parts[0].text
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (typeof text !== "string" || !text.trim()) {
+          throw new Error("No text in response. Check API key, model name, or safety filters.");
+        }
+
+        return text.trim(); // success: return clean string to the caller
+      }
+
+      /**
+       * Updates the status line under the button.
+       * @param {string} message - text to show (empty string clears it)
+       * @param {"error"|"hint"|undefined} kind - adds CSS class for color (error = red)
+       */
+      function setStatus(message, kind) {
+        statusEl.textContent = message || ""; // textContent is safe (no HTML injection)
+        statusEl.className = "status " + (kind || "hint"); // e.g. "status error"
+      }
+
+      /**
+       * Puts Gemini’s text into the recipe card.
+       * If there are multiple lines: first line → title, rest → body.
+       * If only one block: title "Recipe", full text → body.
+       */
+      function renderRecipeCard(fullText) {
+        // Split on Windows (\r\n) or Unix (\n) newlines, keep non-empty lines only.
+        const lines = fullText.split(/\r?\n/).filter((l) => l.trim().length);
+        const cleaned = fullText.trim(); // whole string without leading/trailing spaces
+
+        if (lines.length <= 1) {
+          // Single paragraph: don’t duplicate first line as both title and body.
+          recipeTitle.textContent = "Recipe";
+          recipeBody.textContent = cleaned;
+        } else {
+          // Strip markdown-like * or # from start/end of first line for cleaner title.
+          const first = lines[0].replace(/^[*#\s]+|[*#\s]+$/g, "");
+          const rest = lines.slice(1).join("\n").trim(); // all lines after the first
+          recipeTitle.textContent = first || "Recipe";
+          recipeBody.textContent = rest;
+        }
+
+        // CSS rule .recipe-card.visible { display: block } reveals the card.
+        recipeCard.classList.add("visible");
+      }
+
+      // Run this function every time the user clicks "Cook Magic".
+      cookBtn.addEventListener("click", async () => {
+        // .value is what the user typed; .trim() removes spaces at start/end.
+        const ing1 = document.getElementById("ing1").value.trim();
+        const ing2 = document.getElementById("ing2").value.trim();
+        const ing3 = document.getElementById("ing3").value.trim();
+
+        // If any field is empty string, !ing is true → validation fails.
+        if (!ing1 || !ing2 || !ing3) {
+          setStatus("Please fill in all three ingredients.", "error");
+          recipeCard.classList.remove("visible"); // hide old recipe if any
+          return; // stop here; do not call the API
+        }
+
+        // Block if key is blank or still the placeholder from the template.
+        if (!GEMINI_API_KEY.trim() || GEMINI_API_KEY === "YOUR_API_KEY") {
+          setStatus('Set GEMINI_API_KEY in the script (replace the YOUR_API_KEY placeholder).', "error");
+          recipeCard.classList.remove("visible");
+          return;
+        }
+
+        // Template literal: backticks allow ${variables} inside the string.
+        const prompt = `I have ${ing1}, ${ing2}, and ${ing3}. Give me a fancy dish name and a simple 3 step recipe.`;
+
+        cookBtn.disabled = true; // prevents double-clicks and shows :disabled styles
+        cookBtn.textContent = "Loading"; // user feedback while await runs
+        setStatus("Cooking up something delicious…");
+        recipeCard.classList.remove("visible"); // hide previous recipe while loading
+
+        try {
+          // await waits for askGemini to finish; if it throws, we jump to catch.
+          const result = await askGemini(prompt);
+          setStatus("Done. Enjoy your recipe card below.");
+          renderRecipeCard(result);
+        } catch (err) {
+          // Log full error object in DevTools Console for debugging.
+          console.error(err);
+          // err.message exists on Error instances thrown above.
+          setStatus(err instanceof Error ? err.message : "Something went wrong.", "error");
+          recipeCard.classList.remove("visible");
+        } finally {
+          // finally runs whether try succeeded or catch ran — always reset button.
+          cookBtn.disabled = false;
+          cookBtn.textContent = cookBtnDefaultLabel; // back to "Cook Magic"
+        }
+      });
+    </script>
+  </body>
+</html>
