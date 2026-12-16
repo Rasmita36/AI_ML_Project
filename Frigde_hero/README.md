@@ -5,11 +5,11 @@ The user enters three ingredients they have at home into three separate input fi
 The result should be displayed as a styled recipe card.
 
 ## Need to Set Up First**
-1- Get your Free Gemini API Key
-2- Install and Open Cursor
+1. Get your Free Gemini API Key
+2. Install and Open Cursor
 
 ## Steps Followed**
-1- The HTML Structure
-2- Calling the Gemini API
-3- Styling the Output
-4- Loading State
+1. The HTML Structure
+2. Calling the Gemini API
+3. Styling the Output
+4. Loading State
